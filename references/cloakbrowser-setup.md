@@ -2,6 +2,8 @@
 
 Stealth Chromium with 57 C++ source-level fingerprint patches. Passes
 Cloudflare Turnstile, FingerprintJS, BrowserScan (30+ detection sites).
+`navigator.webdriver` is patched to the boolean `false` at the C++ source —
+the same value real Chrome reports — so no JS init-script workaround is needed.
 
 ## Install
 
@@ -31,11 +33,11 @@ print(f'Installed: {bi[\"installed\"]}')
 "
 ```
 
-Expected output:
+Expected output (versions advance; shape is what matters):
 ```
-Version: 0.3.28
-Chromium: 146.0.7680.177.3
-Binary: ~/.cloakbrowser/chromium-145.0.7632.109.2/Chromium.app/Contents/MacOS/Chromium
+Version: 0.4.10
+Chromium: 146.0.7680.177.5
+Binary: ~/.cloakbrowser/chromium-<VER>/Chromium.app/Contents/MacOS/Chromium
 Installed: True
 ```
 
@@ -53,21 +55,25 @@ python ~/.agents/skills/browsing/scripts/cloak-launch.py &
 ### Connect agent-browser
 
 ```bash
-# MUST include --user-agent and --init-script for stealth:
+# Only --user-agent is needed. Do NOT pass an --init-script for webdriver:
 agent-browser --cdp 9242 \
   --user-agent "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.7680.177 Safari/537.36" \
-  --init-script "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})" \
   open https://example.com
 ```
 
-**Why the overrides?** agent-browser's CDP connection sets `navigator.webdriver = true`
-and uses a HeadlessChrome User-Agent by default. These overrides restore CloakBrowser's
-stealth properties.
+**Why only `--user-agent`?** agent-browser defaults to a HeadlessChrome User-Agent,
+so override it to CloakBrowser's real Chrome UA. `navigator.webdriver` needs NO
+init-script: CloakBrowser already patches it to the boolean `false` at the C++
+source. A `--init-script` that redefines `navigator.webdriver` is a no-op here — the
+source patch wins — and the classic `{get: () => undefined}` snippet would make the
+fingerprint WORSE if it did apply, because real Chrome returns `false`, not
+`undefined`. Pass the UA and nothing else.
 
-## Stealth Test Results (May 2026)
+## Stealth Test Results (re-verified 2026-07, agent-browser 0.31.1 + CloakBrowser 0.4.10)
 
-| Site | Result |
+| Check | Result |
 |------|--------|
+| `navigator.webdriver` via `agent-browser eval` (no init-script) | `false` (boolean — matches real Chrome) |
 | bot.sannysoft.com | All green — UA normal, WebDriver missing |
 | browserscan.net/bot-detection | "Normal" — 15/15 checks passed |
 | nowsecure.nl | Cloudflare Turnstile "Success!" |

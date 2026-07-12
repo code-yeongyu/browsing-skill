@@ -7,10 +7,14 @@ Usage:
     python cloak-launch.py --port 9243  # custom port
     python cloak-launch.py --kill       # kill existing on port
 
-Then connect:
+CloakBrowser launches with ZERO tabs, so open the first tab over CDP before any
+agent-browser command:
+    curl -s -X PUT "http://127.0.0.1:9242/json/new?https://example.com"
+
+Then connect. Only --user-agent is needed; navigator.webdriver is already
+false (C++ source patch), so pass NO webdriver --init-script:
     agent-browser --cdp 9242 \\
       --user-agent "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.7680.177 Safari/537.36" \\
-      --init-script "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})" \\
       open https://example.com
 """
 from __future__ import annotations

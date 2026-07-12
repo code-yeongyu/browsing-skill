@@ -216,11 +216,11 @@ result = fetch(
 python3 -c "import curl_cffi, bs4, yaml" 2>/dev/null || pip install curl_cffi beautifulsoup4 pyyaml -q
 ```
 
-Playwright 로컬 경로 사용 시 Node가 필요:
+Playwright 로컬 경로 사용 시 Node가 필요 (patchright 최우선, playwright-extra+stealth 폴백):
 ```bash
-npm i -g playwright playwright-extra puppeteer-extra-plugin-stealth
-npx playwright install chrome
+cd engine/templates && npm install && npx patchright install chrome
 ```
+Patchright는 Playwright API 호환 drop-in 포크로 CDP `Runtime.enable` 누출을 자체 패치한다. 없으면 playwright-extra+stealth, 그것도 없으면 plain playwright로 폴백한다(모두 `channel:'chrome'`).
 
 ## 빠른 참조 — Phase 0 명령어
 
@@ -310,6 +310,10 @@ yt-dlp --write-sub --write-auto-sub --sub-lang "en,ko" --skip-download -o "/tmp/
 | 파일 | 언제 읽는가 |
 |------|-------------|
 | `engine/fetch_chain.py` | 체인 단계 로직·`Attempt`/`FetchResult` schema 확인 |
+| `engine/phase0.py` | Phase 0 공식-API 라우터 (Reddit/X/YouTube 자동 경로). bias_check 면제 파일(R5 sanctioned) |
+| `engine/learning.py` | per-host 자기학습 스토어 (`~/.insane_search/learned.json`, `INSANE_LEARN=0`으로 비활성) |
+| `engine/transport.py` | curl_cffi 세션 풀·warm-session 재사용, host key 계산 |
+| `engine/content_safety.py` / `engine/safety.py` | `untrusted_public_web` 주석 + prompt-injection 위험 신호, `[BEGIN/END UNTRUSTED WEB CONTENT]` envelope |
 | `engine/validators.py` | 4-계층 검증 세부 (Verdict 분류, 챌린지 마커 목록) |
 | `engine/waf_detector.py` | WAF 랭킹 감지 알고리즘, `_LAST_LOAD_ERROR` 처리 |
 | `engine/waf_profiles.yaml` | 프로파일별 detectors·tls_candidates·capabilities_needed |
