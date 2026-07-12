@@ -61,8 +61,11 @@ SCAN_ROOTS_STRICT_OFF = ["engine"]
 SCAN_ROOTS_STRICT_ON = ["engine", "references"]
 
 # Directory names skipped during scan (third-party code, build artefacts).
+# `tests` is excluded because test fixtures legitimately use concrete hosts and
+# IP literals (e.g. SSRF/redirect cases, per-host session keys) — same exemption
+# rationale as SKILL.md examples; tests are not the generic fetch path.
 EXCLUDED_DIR_NAMES = {
-    "node_modules", "__pycache__", ".git", ".venv", "dist", "build",
+    "node_modules", "__pycache__", ".git", ".venv", "dist", "build", "tests",
 }
 
 # Comment markers within which a brand mention is OK (explanation).
@@ -77,7 +80,13 @@ COMMENT_OK_MARKERS = {
 
 # File paths explicitly exempted (full match against relative path from scan root).
 EXPLICIT_ALLOW_FILES = {
-    # None right now — add if needed with justification.
+    # Phase 0 official-API router. Per SKILL.md R5, naming platform hosts here is
+    # the SANCTIONED exception — these are official no-auth public endpoints, not
+    # a bias toward one target. This is the ONLY engine/ file allowed to do so;
+    # keeping it isolated is precisely why the rest of engine/ stays site-agnostic.
+    # NOTE: matched by tail, so the exemption holds no matter what the skill dir
+    # is vendored as ("insane-search/engine/phase0.py", "browsing/engine/phase0.py", ...).
+    "engine/phase0.py",
 }
 
 
@@ -89,7 +98,8 @@ def _line_is_exempt(line: str, ext: str) -> bool:
 def _scan_file(path: Path, root: Path) -> list[str]:
     """Return list of violation strings for this file."""
     rel = path.relative_to(root.parent)
-    if str(rel) in EXPLICIT_ALLOW_FILES:
+    rel_str = str(rel)
+    if any(rel_str == allow or rel_str.endswith("/" + allow) for allow in EXPLICIT_ALLOW_FILES):
         return []
 
     ext = path.suffix.lower()
