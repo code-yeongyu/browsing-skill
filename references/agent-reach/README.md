@@ -7,6 +7,8 @@
 
 17 平台工具集合。根据用户意图选择对应分类。
 
+> Upstream: [Panniantong/agent-reach](https://github.com/Panniantong/agent-reach) v1.5.0 (Python, `pipx install agent-reach`). WARNING: the npm package named `agent-reach` is an UNRELATED project — do not `npm i agent-reach`. Verify channels with `agent-reach doctor`.
+
 ## 路由表
 
 | 用户意图 | 分类 | 详细文档 |

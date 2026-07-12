@@ -6,7 +6,7 @@ Browser automation CLI for AI agents. Native Rust, CDP-based, no Playwright/Pupp
 
 ```bash
 npm i -g agent-browser && agent-browser install
-agent-browser --version   # 0.27.0
+agent-browser --version   # 0.31.1 (or later)
 ```
 
 ## Core Loop
@@ -26,10 +26,11 @@ agent-browser snapshot -i      # 4. Re-snapshot (refs are stale after page chang
 # Connect to external Chrome/CloakBrowser via CDP:
 agent-browser --cdp 9242 open https://example.com
 
-# CRITICAL: override UA (agent-browser defaults to HeadlessChrome):
+# Override UA (agent-browser defaults to HeadlessChrome). That is the ONLY
+# override needed — CloakBrowser patches navigator.webdriver=false at the C++
+# source, so a webdriver --init-script is a no-op and must be omitted:
 agent-browser --cdp 9242 \
   --user-agent "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/146.0.7680.177 Safari/537.36" \
-  --init-script "Object.defineProperty(navigator, 'webdriver', {get: () => undefined})" \
   open https://example.com
 ```
 
