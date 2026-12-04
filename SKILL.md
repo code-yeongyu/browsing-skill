@@ -1,13 +1,13 @@
 ---
 name: browsing
-description: "Tiered web access router. TIER 1 insane-search: headless extraction plus WAF bypass via curl_cffi, yt-dlp, Jina Reader, public APIs, Playwright fallback for blocked/403/Cloudflare pages, articles, YouTube subtitles. TIER 1.5 agent-reach: platform-native readers for Chinese/social platforms: Xiaohongshu, Douyin, Weibo, Bilibili, V2EX, WeChat, plus Twitter/Reddit/LinkedIn/GitHub. TIER 2 aside-browser FIRST (user's real logged-in browser: aside exec agent, aside repl Playwright), then CloakBrowser + agent-browser as the stealth fallback: source-patched stealth Chromium (CloakBrowser) driven over CDP by the agent-browser CLI for clicks, forms, screenshots, video, cookie login, QA/dogfood, Electron apps. Triggers: browse, stealth browser, CloakBrowser, agent-browser, cloak launch, bypass bot detection, blocked site, scrape, fill form, screenshot, import cookies, play youtube, podcast transcript. NOT for simple searches (web-search), fetches (webfetch), or messaging/workspace platforms — Slack/Discord/Notion/Gmail have Tier-1 CLIs in external-communication; come here only as its fallback."
+description: "Tiered web access router. TIER 1 insane-search: headless extraction plus WAF bypass via curl_cffi, yt-dlp, Jina Reader, public APIs, Playwright fallback for blocked/403/Cloudflare pages, articles, YouTube subtitles. TIER 1.5 Agent-Reach (upstream project, read its docs live): platform-native readers for Chinese/social platforms: Xiaohongshu, Douyin, Weibo, V2EX, WeChat, plus Twitter/Reddit/LinkedIn/GitHub. TIER 2 aside-browser FIRST (user's real logged-in browser: aside exec agent, aside repl Playwright), then CloakBrowser + agent-browser as the stealth fallback: source-patched stealth Chromium (CloakBrowser) driven over CDP by the agent-browser CLI for clicks, forms, screenshots, video, cookie login, QA/dogfood, Electron apps. Triggers: browse, stealth browser, CloakBrowser, agent-browser, cloak launch, bypass bot detection, blocked site, scrape, fill form, screenshot, import cookies, play youtube, podcast transcript. NOT for simple searches (web-search), fetches (webfetch), or messaging/workspace platforms — Slack/Discord/Notion/Gmail have Tier-1 CLIs in external-communication; come here only as its fallback."
 ---
 
 # Browsing
 
 Tiered web access. Escalate only when the cheaper tier can't do the job:
 
-**Tier 1 — insane-search** (headless extraction + WAF bypass) → **Tier 1.5 — agent-reach** (platform-native APIs, esp. Chinese platforms) → **Tier 2 — aside-browser first, then CloakBrowser + agent-browser** (real interaction).
+**Tier 1 — insane-search** (headless extraction + WAF bypass) → **Tier 1.5 — Agent-Reach** (upstream platform-native readers, esp. Chinese platforms) → **Tier 2 — aside-browser first, then CloakBrowser + agent-browser** (real interaction).
 
 ## PHASE 0 — ROUTE FIRST (MANDATORY)
 
@@ -19,9 +19,9 @@ User request
   ├─ YouTube/Vimeo/TikTok subtitles or metadata ───── TIER 1  insane-search (yt-dlp)
   ├─ read an article / blog / Reddit / HN / arXiv ─── TIER 1  insane-search
   │
-  ├─ Chinese platform (小红书/抖音/微博/B站/V2EX/公众号) TIER 1.5 agent-reach
-  ├─ Xiaoyuzhou podcast transcript / 雪球 stock ────── TIER 1.5 agent-reach
-  ├─ Twitter feed / LinkedIn profile / GitHub via CLI  TIER 1.5 agent-reach
+  ├─ Chinese platform (xhs/douyin/weibo/v2ex/wechat) ── TIER 1.5 Agent-Reach (upstream)
+  ├─ podcast transcript ────────────────────────────── TIER 1.5 Agent-Reach (upstream)
+  ├─ Twitter feed / LinkedIn profile / GitHub via CLI  TIER 1.5 Agent-Reach (upstream)
   │
   ├─ Tier 1/1.5 returned empty or partial ─────────── TIER 2  aside-browser → cloak
   ├─ click / fill form / scroll / interact ────────── TIER 2  aside-browser → cloak
@@ -36,7 +36,7 @@ User request
   └─ simple search query ──────────────────────────── NOT this skill (use web-search)
 ```
 
-Read the matching reference before acting: [`references/insane-search/README.md`](references/insane-search/README.md), [`references/agent-reach/README.md`](references/agent-reach/README.md), or the Tier-2 setup docs below.
+Read the matching reference before acting: [`references/insane-search/README.md`](references/insane-search/README.md), the upstream Agent-Reach README and docs at https://github.com/Panniantong/Agent-Reach, or the Tier-2 setup docs below.
 
 ## Tier 1 — insane-search (headless extraction)
 
@@ -62,30 +62,15 @@ The full engine harness (rules R1–R7, the Phase 0 official-API index, the no-s
 - The target is a Chinese / social platform with a native reader → Tier 1.5.
 - insane-search returns empty/partial, or the page needs JS interaction, a screenshot, a persistent login, or media playback → Tier 2.
 
-## Tier 1.5 — agent-reach (platform-native readers)
+## Tier 1.5 — Agent-Reach (upstream platform-native readers)
 
-**When**: the target is a platform with a first-class API/CLI that beats generic fetching — especially Chinese platforms that stealth browsers still can't reach cleanly. 8 channels are zero-config (Douyin, Weibo via Jina, V2EX, Reddit, Jina Reader, WeChat-via-Exa, RSS, YouTube); others need a one-time auth.
+**When**: the target is a platform with a first-class API or CLI that beats generic fetching, especially Chinese and social platforms that stealth browsers still can't reach cleanly (for example Xiaohongshu, Douyin, Weibo, V2EX, WeChat articles, Reddit, Twitter/X, LinkedIn, podcast transcripts).
 
-| Category | Platforms | Entry |
-|---|---|---|
-| social | 小红书(xhs), 抖音(douyin), 微博(weibo), B站(bilibili), V2EX, Reddit, Twitter/X | [references/agent-reach/social.md](references/agent-reach/social.md) |
-| web | Jina Reader, 公众号/WeChat articles, RSS | [references/agent-reach/web.md](references/agent-reach/web.md) |
-| video | YouTube, B站, 小宇宙/Xiaoyuzhou podcast, Douyin video | [references/agent-reach/video.md](references/agent-reach/video.md) |
-| career | LinkedIn | [references/agent-reach/career.md](references/agent-reach/career.md) |
-| dev | GitHub (gh CLI) | [references/agent-reach/dev.md](references/agent-reach/dev.md) |
-| search | Exa AI | [references/agent-reach/search.md](references/agent-reach/search.md) |
+This skill ships no Agent-Reach documentation or code. Agent-Reach is an external project maintained upstream at https://github.com/Panniantong/Agent-Reach. When a task needs Tier 1.5:
 
-```bash
-xhs search "<query>"                                   # 小红书 (after `xhs login`)
-mcporter call 'douyin.parse_douyin_video_info(url: "<URL>")'   # 抖音, zero-config
-curl -s "https://r.jina.ai/https://weibo.com/<uid>/<pid>"      # 微博 via Jina
-yt-dlp --dump-json "<bilibili-url>"                    # B站 (overseas: add --cookies-from-browser)
-curl -s "https://www.v2ex.com/api/topics/hot.json"     # V2EX public API
-~/.agent-reach/tools/xiaoyuzhou/transcribe.sh "<URL>"  # 小宇宙 podcast → transcript (needs Groq key)
-agent-reach doctor                                     # check which channels are configured
-```
-
-Routing table, per-platform auth (env vars `TWITTER_AUTH_TOKEN`/`TWITTER_CT0`, `gh auth login`, `agent-reach configure groq-key`), rate-limit notes, and known version quirks (XHS xsec_token, Bilibili 412, Twitter GraphQL churn) are in [`references/agent-reach/README.md`](references/agent-reach/README.md).
+1. Read the current upstream README and docs at https://github.com/Panniantong/Agent-Reach before acting. Fetch them live; do not rely on memory or on an older copy, because channels, commands and auth steps change upstream.
+2. Follow the upstream instructions for installation, for the channel that matches the target platform, and for that channel's auth. Supply credentials only if you have access to them, through environment variables, never pasted into a command line or a file.
+3. If the upstream channel is unavailable, unconfigured or returns nothing usable, go back to Tier 1 or escalate to Tier 2.
 
 ## Tier 2 — Real interaction: aside-browser FIRST, CloakBrowser fallback
 
@@ -167,7 +152,7 @@ Cookies apply on next navigation — reload after injecting. Google services use
 | File | When to read |
 |------|-------------|
 | [references/insane-search/README.md](references/insane-search/README.md) | Tier-1 engine harness (R1–R7, Phase 0 API index, no-site-name rule) + its `*.md` deep-dives |
-| [references/agent-reach/README.md](references/agent-reach/README.md) | Tier-1.5 routing table, platform auth, per-category `*.md` |
+| [Agent-Reach upstream](https://github.com/Panniantong/Agent-Reach) | Tier-1.5 installation, channels and per-platform auth (external project; read it live) |
 | [references/agent-browser-setup.md](references/agent-browser-setup.md) | Installing agent-browser CLI, first-run config |
 | [references/cloakbrowser-setup.md](references/cloakbrowser-setup.md) | Installing CloakBrowser, venv setup, CDP integration |
 | [references/cookie-extraction.md](references/cookie-extraction.md) | Extracting cookies from Zen/Brave/Chrome |
@@ -178,8 +163,7 @@ Cookies apply on next navigation — reload after injecting. Google services use
 CLOAK_CDP_PORT=9242              # CloakBrowser CDP port (default 9242)
 AGENT_BROWSER_USER_AGENT="..."   # override UA to hide HeadlessChrome
 AGENT_BROWSER_HEADED=1           # show the browser window
-TWITTER_AUTH_TOKEN=... TWITTER_CT0=...   # agent-reach Twitter
-GROQ_API_KEY=...                 # agent-reach Xiaoyuzhou transcription
+# Agent-Reach (Tier 1.5): credentials per channel as documented upstream at https://github.com/Panniantong/Agent-Reach
 # insane-search needs no env vars — it auto-installs deps on first run
 ```
 
